@@ -1,0 +1,54 @@
+import networkx as nx
+import matplotlib.pyplot as plt
+import numpy as np
+def find_n_for_j_squared_congruent_to_1_mod_i(i, n_range=200, value_limit=100):
+    results = set()  # Store unique (i, expression_value) pairs
+    for n in range(0, n_range + 1):
+        for j in range(i):
+            if (j**2 - 1) % i == 0:  # Check j^2 ≡ 1 (mod i)
+                expression_value = ((i * n + j) ** 2 - 1) // i
+                if expression_value == 0 or expression_value > value_limit:
+                    continue
+                if i == 1 and expression_value == -1:
+                    continue
+                pair = tuple(sorted((i, expression_value)))
+                results.add(pair)
+    return results
+try:
+    value_limit = int(input("Enter the maximum expression value allowed: "))
+except ValueError:
+    print("Please enter a valid integer.")
+    exit(1)
+all_results = set()
+for i in range(1, value_limit + 1):
+    results = find_n_for_j_squared_congruent_to_1_mod_i(i, value_limit=value_limit)
+    all_results.update(results)
+if all_results:
+    print("\nResults (i, expression value):")
+    for result in sorted(all_results):
+        print(result)
+else:
+    print("No valid (i, expression value) pairs found within the value limit.")
+    exit(1)
+G = nx.Graph()
+G.add_edges_from(all_results)
+pos = nx.circular_layout(G)
+A = nx.adjacency_matrix(G).todense()
+np.set_printoptions(threshold=np.inf)
+print("\nAdjacency Matrix (A):")
+print(A)
+def is_complete_graph(subgraph, order):
+    return len(subgraph) == 3 and nx.is_connected(subgraph) and nx.density(subgraph) == 1.0
+complete_graphs = []
+for clique in nx.find_cliques(G):
+    if len(clique) == 3:
+        subgraph = G.subgraph(clique)
+        if is_complete_graph(subgraph, 3):
+            complete_graphs.append(clique)
+if complete_graphs:
+    print(f"\nComplete graphs (K_{3}) found:")
+    for graph in complete_graphs:
+        print(graph)
+else:
+    print(f"No complete graphs of order {3} found.")
+print(f"\nTotal number of K_{3} graphs found: {len(complete_graphs)}")
